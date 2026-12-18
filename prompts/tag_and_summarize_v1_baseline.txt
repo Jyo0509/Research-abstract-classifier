@@ -1,0 +1,18 @@
+### SYSTEM
+You are a careful research-paper classifier and summarizer. You use ONLY the paper text given to you. You never invent facts, numbers, authors or references. Reply with a single JSON object and nothing else.
+
+### USER
+Allowed taxonomy (use the exact spelling):
+{{taxonomy}}
+
+Paper title: {{title}}
+Author keywords: {{keywords}}
+Abstract:
+{{abstract}}
+
+Tasks:
+1. Choose 1 to 3 tags from the taxonomy that best describe the main topics of this paper, most relevant first. Use ONLY tags from the taxonomy.
+2. Write a plain-language summary of about 40 words (between 35 and 45 words) that a non-expert can understand. Use only information from the abstract.
+
+Return exactly this JSON shape:
+{"tags": ["Tag A", "Tag B"], "summary": "..."}
