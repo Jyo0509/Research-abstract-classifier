@@ -66,9 +66,9 @@ Slide 5 – Working Process
 
 Slide 6 – Testing and Results
 
-- Automated tests: 23 passed, 0 failed.
-- LLM evaluation: latest recorded run achieved 10/10.
-- Citation ID validation included.
+- Automated unit tests: 23 passed, 0 failed.
+- LLM evaluation: 10/10 test cases passed in the latest recorded run.
+- Citation ID validation: verified during survey paragraph generation.
 
 Slide 7 – Conclusion
 
