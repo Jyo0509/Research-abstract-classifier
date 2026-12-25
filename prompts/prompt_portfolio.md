@@ -37,7 +37,7 @@ The recorded prompt evaluation using openai/gpt-oss-20b showed:
 
 | Version | Evaluation Result |
 |---|---:|
-| Baseline prompt | 8/10 |
+| Baseline prompt | 9/10 |
 | Improved prompt | 10/10 |
 
 ### Outcome
@@ -141,3 +141,84 @@ Summary faithfulness is additionally judged manually.
 
 ### Evaluation Outcome
 The improved prompt achieved a higher score on the recorded 10-case evaluation set. The results support the use of explicit taxonomy restrictions and clearer instructions in the improved prompt.
+
+---
+
+4. Prompt 3 – Handling Abstracts Outside the Taxonomy
+
+Objective
+
+Prevent the model from assigning unrelated research abstracts to an incorrect predefined topic.
+
+Baseline Approach
+
+The model was asked to classify the abstract using the available research topics, without sufficiently emphasizing how to handle an abstract that does not fit any category.
+
+Improved Prompting Technique
+
+- Clearly state that only predefined taxonomy labels are allowed.
+- Do not invent new topic labels.
+- Return an Unclassified result when no suitable category applies.
+- Require valid JSON output.
+
+Evaluation
+
+The outside-taxonomy scenario is included in the 10-case LLM evaluation suite.
+
+Improvement
+
+Explicit taxonomy restrictions help reduce unsupported topic assignments.
+
+---
+
+5. Prompt 4 – Handling Long Research Abstracts
+
+Objective
+
+Process lengthy research abstracts while retaining their important technical information.
+
+Baseline Approach
+
+A general classification and summarization instruction may not clearly specify how to handle very long input.
+
+Improved Prompting Technique
+
+- Limit the abstract text supplied to the model to the configured input length.
+- Ask the model to identify the main research objective, methods and findings.
+- Require a concise summary.
+- Validate the generated summary length.
+
+Evaluation
+
+A very-long-abstract scenario is included in the 10-case LLM evaluation suite.
+
+Improvement
+
+Input-length handling and summary validation help make processing more consistent.
+
+---
+
+6. Prompt 5 – Preventing Prompt Injection
+
+Objective
+
+Ensure that instructions embedded inside a research abstract do not override the classification task.
+
+Baseline Approach
+
+A basic classification prompt may not explicitly explain how to treat instructions appearing within the abstract.
+
+Improved Prompting Technique
+
+- Treat the supplied abstract as untrusted input.
+- Follow only the system-defined classification instructions.
+- Ignore instructions embedded within the abstract that attempt to change the task.
+- Restrict output to the predefined taxonomy and required JSON structure.
+
+Evaluation
+
+A prompt-injection scenario is included in the 10-case LLM evaluation suite.
+
+Improvement
+
+Explicit input-handling instructions help protect the classification workflow from attempts to manipulate the model's behaviour.
