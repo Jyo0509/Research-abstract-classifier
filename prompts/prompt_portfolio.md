@@ -1,0 +1,143 @@
+# Prompt Engineering Portfolio
+## Research Abstract Topic Classifier
+
+*Project:* AI-56 – Research Abstract Topic Classifier  
+*Model used for evaluation:* openai/gpt-oss-20b
+
+---
+
+## 1. Prompt 1 – Research Paper Classification and Summarization
+
+### Objective
+To classify research-paper abstracts into relevant predefined research topics and generate concise summaries.
+
+### Baseline Prompt
+File: tag_and_summarize_v1_baseline.txt
+
+The baseline prompt instructs the model to:
+- Select 1 to 3 tags from the given taxonomy.
+- Summarize the abstract in approximately 40 words.
+- Return the result in the specified JSON format.
+
+### Improved Prompt
+File: tag_and_summarize.txt
+
+The improved prompt adds:
+- Instructions to treat the abstract as untrusted input.
+- Explicit restrictions against creating new topic categories.
+- Exact taxonomy spelling and capitalization requirements.
+- Clearer classification rules.
+- A requirement to return valid JSON only.
+
+### Reason for Improvement
+The additional instructions aim to reduce incorrect classifications, prevent invented topic labels, and improve the consistency of structured AI output.
+
+### Evaluation
+The recorded prompt evaluation using openai/gpt-oss-20b showed:
+
+| Version | Evaluation Result |
+|---|---:|
+| Baseline prompt | 8/10 |
+| Improved prompt | 10/10 |
+
+### Outcome
+The improved prompt performed better on the recorded evaluation set. It was selected for the research abstract classification workflow.
+
+---
+
+## 2. Prompt 2 – Literature Survey Generation
+
+### Objective
+To generate a short literature-survey paragraph based on research papers belonging to a selected topic.
+
+### Prompt File
+File: survey.txt
+
+### Input Parameters
+- Topic tag: The selected research topic.
+- Papers: Research-paper information supplied in JSON format.
+- Feedback: Additional feedback supplied to guide paragraph generation.
+
+### Instructions Given to the Model
+- Write one paragraph of 120 to 180 words.
+- Synthesise the main themes across the supplied papers.
+- Discuss research methods and trends.
+- Use the supplied feedback as additional input.
+
+### Expected Output
+A single literature-survey paragraph that combines information from the selected research papers.
+
+### Application Testing
+The survey-generation feature was tested using the Machine Learning topic. The application returned a literature-survey paragraph based on 8 matching papers. The interface also validated cited paper IDs against the dataset.
+
+### Outcome
+The prompt supports automated literature-survey generation using the research papers available in the selected topic.
+
+### Implementation and Validation
+
+The generate_survey() function in core.py:
+- Sorts the selected papers by publication year in descending order.
+- Limits the number of papers used in the survey.
+- Prepares paper IDs, titles, years and summaries as structured input.
+- Creates an allowed list of paper IDs for citation validation.
+- Splits the survey template into system and user prompt sections.
+
+The survey validation logic checks whether cited paper IDs exist in the dataset and detects citation-related problems before accepting the generated paragraph.
+
+### Generation and Retry Mechanism
+
+The survey-generation workflow uses the following process:
+
+- Sends the system and user prompts to the AI model.
+- Uses a maximum output limit of 1,500 tokens and a temperature of 0.2.
+- Validates the generated paragraph and its cited paper IDs.
+- Returns the paragraph when validation succeeds.
+- If validation fails, provides feedback describing the detected problems.
+- Allows up to three generation attempts before raising a survey rejection error.
+
+### Benefit
+
+This retry and validation mechanism helps reduce invalid citations and improves the reliability of generated literature-survey paragraphs.
+
+---
+
+## 3. Prompt Evaluation Methodology
+
+### Evaluation Script
+File: scripts/run_llm_tests.py
+
+### Objective
+To compare prompt performance using a fixed set of 10 research-abstract test cases.
+
+### Test Coverage
+The evaluation includes:
+- Clear single-topic classification.
+- Natural Language Processing.
+- Computer Vision.
+- Wireless Communication.
+- Multi-topic classification.
+- Embedded Systems.
+- Abstracts outside the predefined taxonomy.
+- Very long abstracts.
+- Prompt-injection attempts.
+
+### Automatic Evaluation Criteria
+The script checks:
+- Valid JSON output.
+- Tags belonging to the predefined taxonomy.
+- Summary length between 25 and 50 words.
+- Agreement between predicted tags and expected topics.
+
+Summary faithfulness is additionally judged manually.
+
+### Recorded Results
+
+| Prompt Version | Result |
+|---|---:|
+| Baseline | 9/10 |
+| Improved | 10/10 |
+
+*Model:* openai/gpt-oss-20b
+
+### Evaluation Outcome
+The improved prompt achieved a higher score on the recorded 10-case evaluation set. The results support the use of explicit taxonomy restrictions and clearer instructions in the improved prompt.

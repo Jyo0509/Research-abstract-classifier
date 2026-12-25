@@ -224,39 +224,54 @@ def parse_json_object(text: str) -> dict:
 # Tagging + summarising
 # ----------------------------------------------------------------------------
 def validate_tag_output(data: dict, taxonomy):
-    """Make sure tags come from the taxonomy and the summary has sensible length."""
-    # Match model output to the allowed taxonomy without allowing new topics.
-    # Normalisation handles harmless differences such as punctuation, hyphens,
-    # extra spaces, and capitalisation (e.g. "signal-processing").
+    """Make sure tags come from the taxonomy and summary has sensible length."""
+
     def normalise(value):
         return re.sub(r"[^a-z0-9]+", "", str(value).lower())
 
     lookup = {normalise(tag): tag for tag in taxonomy}
     raw_tags = data.get("tags")
+
     if not isinstance(raw_tags, list):
         raise AIOutputError("'tags' is missing or is not a list.")
 
     clean = []
+    unknown_tags = []
+
     for tag in raw_tags:
         canon = lookup.get(normalise(tag))
-        if canon and canon not in clean:
+
+        if canon is None:
+            unknown_tags.append(tag)
+            continue
+
+        if canon not in clean:
             clean.append(canon)
+
+    if unknown_tags and not clean:
+        raise AIOutputError(
+            f"Unknown taxonomy tags: {unknown_tags}"
+        )
+
     clean = clean[:3]
 
-    # If the model invents a topic, do not fail the whole paper. Keep any
-    # valid taxonomy matches; if none match, mark it Unclassified.
     if not clean:
         clean = [UNCLASSIFIED]
 
     summary = data.get("summary")
+
     if not isinstance(summary, str) or not summary.strip():
         raise AIOutputError("'summary' is missing.")
+
     n_words = len(summary.split())
+
     if n_words < 15 or n_words > 55:
-        raise AIOutputError(f"Summary length was {n_words} words (target is about 40).")
+        raise AIOutputError(
+            f"Summary length was {n_words} words (target is about 40)."
+        )
+
     return {"tags": clean, "summary": summary.strip()}
-
-
+    
 def tag_paper(client, model, row, taxonomy, template):
     """Return {'tags': [...], 'summary': '...', 'truncated': bool} for one paper."""
     abstract = str(row["abstract"])

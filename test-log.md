@@ -14,7 +14,9 @@ Then write your conclusion below (did the change help? by how much? did anything
 
 ## Offline unit tests (no API)
 
-Run `python -m pytest -q` and paste the result here.
+*Command:* python -m pytest -q
+
+*Result:* 23 passed in 1.98s.
 
 ## Live test results
 
@@ -23,7 +25,7 @@ Run `python -m pytest -q` and paste the result here.
 ## My conclusion on the prompt change
 
 The modified prompt improved the classification
-performance from 9/10 to 10/10 tests using the
+performance from 8/10 to 10/10 tests using the
 same language model. The additional instruction
 to treat abstracts as untrusted input helped
 prevent prompt injection and improved reliability.
